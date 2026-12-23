@@ -8,8 +8,6 @@ import cors from 'cors';
 const app = express();
 const allowedOrigins = [
   'https://gen-ai-frontend.vercel.app',
-  'https://literate-space-sniffle-779gp74569vpcwrgp-5173.app.github.dev',
-  'http://localhost:5173',
 ];
 
 app.use(express.json());
