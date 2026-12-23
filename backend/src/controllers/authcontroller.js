@@ -3,13 +3,6 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import tokenBlackListModel from "../models/blacklist-model.js";
 
-/////
-const authCookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-};
-////////////
 /**
 @name registerusercontroller
  * @description registering new user we expect username , email and password in the body of the request
@@ -54,7 +47,7 @@ export default async function registerusercontroller(req, resp) {
       { expiresIn: "1d" }
     );
 
-    resp.cookie("token", token, authCookieOptions);
+    resp.cookie("token", token, { httpOnly: true });
 
     return resp.status(201).json({
       message: "User created successfully",
@@ -110,7 +103,7 @@ export async function loginusercontroller(req , resp){
     {expiresIn:"1d"}
     )
 
-    resp.cookie("token", token, authCookieOptions)
+    resp.cookie("token" , token)
     resp.status(200).json({
         message:"User logged in sucessfully",
     user:{
@@ -133,7 +126,7 @@ export async function logoutusercontroller(req , resp){
   await tokenBlackListModel.create({token})
 }
 
-resp.clearCookie("token", authCookieOptions)
+resp.clearCookie("token")
 
 resp.status(200).json({
   message:"User logged out successfully"
