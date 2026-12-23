@@ -1,12 +1,9 @@
 import axios from 'axios'
 
-// const instance = axios.create({
-//     baseURL:'https://glowing-waddle-6vgj4v75xjxr2444x-3000.app.github.dev',
-//     withCredentials:true
-// })
+
 
 export async function register({ username, email, password }) {
-    const resp = await axios.post('https://glowing-waddle-6vgj4v75xjxr2444x-3000.app.github.dev/api/auth/register', {
+    const resp = await axios.post('https://literate-space-sniffle-779gp74569vpcwrgp-3000.app.github.dev/api/auth/register', {
         username, email, password
     }, {
         withCredentials: true
@@ -16,7 +13,7 @@ export async function register({ username, email, password }) {
 }
 
 export async function login({ email, password }) {
-    const resp = await axios.post('https://glowing-waddle-6vgj4v75xjxr2444x-3000.app.github.dev/api/auth/login', {
+    const resp = await axios.post('https://literate-space-sniffle-779gp74569vpcwrgp-3000.app.github.dev/api/auth/login', {
         email, password
     }, {
         withCredentials: true
@@ -26,23 +23,16 @@ export async function login({ email, password }) {
 }
 
 export async function logout() {
+    const resp = await axios.get('https://literate-space-sniffle-779gp74569vpcwrgp-3000.app.github.dev/api/auth/logout', {
+        withCredentials:true
+    })
 
-    try {
-        const resp = await axios.get('https://glowing-waddle-6vgj4v75xjxr2444x-3000.app.github.dev/api/auth/logout', {
-            withCredentials:true
-        })
-
-        return resp.data
-
-    } catch (error) {
-        console.log(error);
-
-    }
+    return resp.data
 }
 
 export async function getME() {
     try {
-        const resp = await axios.get('https://glowing-waddle-6vgj4v75xjxr2444x-3000.app.github.dev/api/auth/get-me', {
+        const resp = await axios.get('https://literate-space-sniffle-779gp74569vpcwrgp-3000.app.github.dev/api/auth/get-me', {
             withCredentials: true
         })
 

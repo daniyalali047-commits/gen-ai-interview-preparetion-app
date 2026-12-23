@@ -254,6 +254,133 @@ async function createResumePdf(resumeData) {
   return Buffer.concat(chunks);
 }
 
+async function createInterviewReportPdf(report) {
+  const document = new PDFDocument({
+    size: "A4",
+    margin: 50,
+    font: "Helvetica",
+  });
+  const output = new PassThrough();
+  const chunks = [];
+
+  document.pipe(output);
+  output.on("data", (chunk) => chunks.push(chunk));
+
+  const pdfReady = new Promise((resolve, reject) => {
+    output.on("end", resolve);
+    output.on("error", reject);
+    document.on("error", reject);
+  });
+
+  const pageWidth = document.page.width - document.page.margins.left - document.page.margins.right;
+  const addSectionHeading = (heading) => {
+    if (document.y > document.page.height - document.page.margins.bottom - 60) {
+      document.addPage();
+    }
+
+    document
+      .font("Helvetica-Bold")
+      .fontSize(14)
+      .fillColor("#202944")
+      .text(heading);
+    document
+      .moveTo(document.page.margins.left, document.y + 3)
+      .lineTo(document.page.margins.left + pageWidth, document.y + 3)
+      .strokeColor("#d1d5db")
+      .stroke();
+    document.moveDown(0.55);
+  };
+  const addQuestionSection = (heading, questions = []) => {
+    addSectionHeading(heading);
+    for (const [index, question] of questions.entries()) {
+      document
+        .font("Helvetica-Bold")
+        .fontSize(10)
+        .fillColor("#202944")
+        .text(`${index + 1}. ${question.question}`);
+      if (question.intention) {
+        document
+          .moveDown(0.2)
+          .font("Helvetica-Bold")
+          .fontSize(9)
+          .fillColor("#5368e8")
+          .text("What they’re assessing");
+        document
+          .font("Helvetica")
+          .fillColor("#4b5563")
+          .text(question.intention);
+      }
+      if (question.answer) {
+        document
+          .moveDown(0.2)
+          .font("Helvetica-Bold")
+          .fontSize(9)
+          .fillColor("#5368e8")
+          .text("Suggested answer");
+        document
+          .font("Helvetica")
+          .fillColor("#4b5563")
+          .text(question.answer);
+      }
+      document.moveDown(0.6);
+    }
+  };
+
+  document
+    .font("Helvetica-Bold")
+    .fontSize(22)
+    .fillColor("#202944")
+    .text(report.title || "Interview Preparation Report");
+  document
+    .font("Helvetica")
+    .fontSize(11)
+    .fillColor("#5368e8")
+    .text("Interview Preparation Report");
+
+  if (Number.isFinite(Number(report.matchScore))) {
+    document
+      .moveDown(0.5)
+      .font("Helvetica-Bold")
+      .fontSize(11)
+      .fillColor("#374151")
+      .text(`Profile match: ${report.matchScore}%`);
+  }
+
+  addQuestionSection("Technical Questions", report.technicalQuestions || []);
+  addQuestionSection("Behavioral Questions", report.behavioralQuestions || []);
+
+  addSectionHeading("Skill Gaps");
+  for (const { skill, severity } of report.skillGaps || []) {
+    document
+      .font("Helvetica")
+      .fontSize(10)
+      .fillColor("#4b5563")
+      .text(`- ${skill} (${severity} priority)`);
+  }
+  document.moveDown(0.4);
+
+  addSectionHeading("Preparation Plan");
+  for (const { day, focus, tasks } of report.preparationPlan || []) {
+    document
+      .font("Helvetica-Bold")
+      .fontSize(10)
+      .fillColor("#202944")
+      .text(`Day ${day}: ${focus}`);
+    for (const task of tasks || []) {
+      document
+        .font("Helvetica")
+        .fontSize(9.5)
+        .fillColor("#4b5563")
+        .text(`- ${task}`, { indent: 12 });
+    }
+    document.moveDown(0.4);
+  }
+
+  document.end();
+  await pdfReady;
+  return Buffer.concat(chunks);
+}
+
 
 async function generateresumepdf({ resume, selfdescription, jobdescription }) {
   const resumeSchema = z.object({
@@ -304,4 +431,4 @@ Job Description: ${jobdescription}`;
 }
 
 
-export { generateinterviewReport, generateresumepdf };
+export { generateinterviewReport, generateresumepdf, createInterviewReportPdf };

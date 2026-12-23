@@ -1,4 +1,10 @@
-import {generateInterviewReport , getInterviewReportById , getAllinterviewReportsByUserId , generateresumepdf} from "../services/api.js"
+import {
+    generateInterviewReport,
+    getInterviewReportById,
+    getInterviewReportPdf,
+    getAllinterviewReportsByUserId,
+    generateresumepdf,
+} from "../services/api.js"
 import { useCallback, useContext } from 'react'
 import { interviewcontext } from '../interview.context.jsx'
 
@@ -90,5 +96,29 @@ const resumepdf = useCallback(async (interviewReportId)=>{
     }
 }, [setloading])
 
-return {loading , setloading , report , generatereport , getreportbyid , getreports, reports, resumepdf}
+const reportpdf = useCallback(async (interviewReportId) => {
+    if (!interviewReportId) {
+        throw new Error('Interview report ID is required to download the report PDF.')
+    }
+
+    const pdfBlob = await getInterviewReportPdf(interviewReportId)
+    if (typeof Blob !== 'undefined' && !(pdfBlob instanceof Blob)) {
+        throw new Error('The report PDF response was not returned as a valid file.')
+    }
+
+    if (typeof window !== 'undefined') {
+        const pdfUrl = window.URL.createObjectURL(pdfBlob)
+        const link = document.createElement('a')
+        link.href = pdfUrl
+        link.download = `interview-report-${interviewReportId}.pdf`
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        window.setTimeout(() => window.URL.revokeObjectURL(pdfUrl), 0)
+    }
+
+    return true
+}, [])
+
+return {loading , setloading , report , generatereport , getreportbyid , getreports, reports, resumepdf, reportpdf}
 }

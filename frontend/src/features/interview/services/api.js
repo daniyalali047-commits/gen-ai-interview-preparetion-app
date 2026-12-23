@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://glowing-waddle-6vgj4v75xjxr2444x-3000.app.github.dev',
+  baseURL: 'https://literate-space-sniffle-779gp74569vpcwrgp-3000.app.github.dev',
   withCredentials: true,
 });
 
@@ -34,6 +34,14 @@ export const generateInterviewReport = async ({ resumeFile, selfdescription, job
  */
 export const getInterviewReportById = async (id) => {
   const resp = await api.get(`/api/interview/report/${id}`);
+  return resp.data;
+};
+
+export const getInterviewReportPdf = async (id) => {
+  const resp = await api.get(`/api/interview/report/pdf/${id}`, {
+    responseType: 'blob',
+  });
+
   return resp.data;
 };
 

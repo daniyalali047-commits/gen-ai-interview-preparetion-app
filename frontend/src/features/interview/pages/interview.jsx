@@ -84,8 +84,9 @@ const Interview = () => {
   const [loadError, setLoadError] = useState('');
   const [downloadError, setDownloadError] = useState('');
   const [isDownloadingResume, setIsDownloadingResume] = useState(false);
+  const [isDownloadingReport, setIsDownloadingReport] = useState(false);
   const { interviewId } = useParams();
-  const { report, loading, getreportbyid, resumepdf } = useInterviewhook();
+  const { report, loading, getreportbyid, resumepdf, reportpdf } = useInterviewhook();
 
   const handleResumeDownload = async () => {
     setDownloadError('');
@@ -96,6 +97,18 @@ const Interview = () => {
       setDownloadError(error.response?.data?.message || error.message || 'Could not download the resume PDF.');
     } finally {
       setIsDownloadingResume(false);
+    }
+  };
+
+  const handleReportDownload = async () => {
+    setDownloadError('');
+    setIsDownloadingReport(true);
+    try {
+      await reportpdf(interviewId);
+    } catch (error) {
+      setDownloadError(error.response?.data?.message || error.message || 'Could not download the report PDF.');
+    } finally {
+      setIsDownloadingReport(false);
     }
   };
 
@@ -125,11 +138,11 @@ const Interview = () => {
 
   return (
     <main className='interview-page'>
-      {isDownloadingResume && (
+      {(isDownloadingResume || isDownloadingReport) && (
         <div className='resume-loading-overlay' role='status' aria-live='polite'>
           <div className='resume-loading-dialog'>
             <span className='resume-loading-spinner' aria-hidden='true' />
-            <h2>Generating your resume</h2>
+            <h2>{isDownloadingReport ? 'Preparing your report' : 'Generating your resume'}</h2>
             <p>Please wait while we prepare your PDF.</p>
           </div>
         </div>
@@ -138,7 +151,7 @@ const Interview = () => {
         <header className='interview-header'>
           <div className='interview-brand'>
             <span className='interview-brand-icon' aria-hidden='true'>✦</span>
-            <span>Interview prep</span>
+            <span>GEN AI INTERVIEW PREPARATION</span>
           </div>
           <span className='report-status'><span aria-hidden='true' /> Personalised report</span>
         </header>
@@ -247,10 +260,18 @@ const Interview = () => {
                   )}
                  
                 </section>
-                 <button
+                <button
+                  type='button'
+                  onClick={handleReportDownload}
+                  disabled={loading || isDownloadingResume || isDownloadingReport}
+                  className='button'
+                >
+                  <span>{isDownloadingReport ? 'Preparing report PDF…' : 'Download Interview Report PDF'}</span>
+                </button>
+                <button
                  type="button"
                  onClick={handleResumeDownload}
-                 disabled={loading || isDownloadingResume}
+                 disabled={loading || isDownloadingResume || isDownloadingReport}
   className="button"
 >
   <svg
