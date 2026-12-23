@@ -6,12 +6,17 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 
 const app = express();
+const allowedOrigins = [
+  'https://gen-ai-frontend.vercel.app',
+  'https://literate-space-sniffle-779gp74569vpcwrgp-5173.app.github.dev',
+  'http://localhost:5173',
+];
 
 app.use(express.json());
 app.use(morgan('dev'));
 app.use(cookieParser());
 app.use(cors({
-  origin: 'https://gen-ai-frontend.vercel.app/login',
+  origin: allowedOrigins,
   credentials: true,
 }));
 
