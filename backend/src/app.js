@@ -11,7 +11,7 @@ app.use(express.json());
 app.use(morgan('dev'));
 app.use(cookieParser());
 app.use(cors({
-  origin: 'https://literate-space-sniffle-779gp74569vpcwrgp-5173.app.github.dev',
+  origin: 'https://gen-ai-frontend.vercel.app/login',
   credentials: true,
 }));
 

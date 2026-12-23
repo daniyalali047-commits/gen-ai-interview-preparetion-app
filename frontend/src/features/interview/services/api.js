@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://literate-space-sniffle-779gp74569vpcwrgp-3000.app.github.dev',
+  baseURL: 'https://gen-ai-backend-iota.vercel.app',
   withCredentials: true,
 });
 
